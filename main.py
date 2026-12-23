@@ -75,10 +75,15 @@ LINE = (
 
 
 def main() -> None:
+    assert "\n" not in LINE and "\r" not in LINE, "LINE must be a single line"
+    assert 1 <= len(LINE) <= 160, f"LINE must be 1-160 characters, got {len(LINE)}"
+    assert LINE == LINE.strip(), "LINE must have no surrounding whitespace"
     output = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
     os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
-    with open(output, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+    with open(output, "w", encoding="utf-8", newline="") as f:
+        f.write(LINE)
+    with open(output, encoding="utf-8", newline="") as f:
+        assert f.read() == LINE, "written file must equal LINE exactly"
 
 
 if __name__ == "__main__":
